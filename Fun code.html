@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Funphabet</title>
+<style>
+body{
+    font-family:'Comic Sans MS';
+    margin:0;
+    text-align:center;
+
+    background:linear-gradient(135deg,#ff9ff3,#ffd166,#70e1f5,#00c9a7);
+    color:#2d3436;
+}
+
+/* NAVBAR */
+.navbar{
+
+    background:rgba(0,0,0,0.4);
+    padding:10px;
+    display:flex;
+    justify-content:space-between;
+}
+
+.navbar button{
+    background:linear-gradient(45deg,#ff9ff3,#48dbfb,#1dd1a1);
+    border:none;
+    padding:8px 12px;
+    border-radius:15px;
+    cursor:pointer;
+    color:white;
+}
+
+/* CARD */
+.card{
+    background:rgba(255,255,255,0.15);
+    padding:20px;
+    margin:20px auto;
+    width:320px;
+    border-radius:20px;
+}
+
+/* BUTTONS */
+button{
+    padding:10px;
+    margin:5px;
+    border:none;
+    border-radius:20px;
+    cursor:pointer;
+}
+
+.category-btn{background:#ff7675;color:white;}
+.easy{background:#00b894;}
+.medium{background:#fdcb6e;color:black;}
+.hard{background:#d63031;}
+
+.back-btn{background:#636e72;}
+.check-btn{background:#00b894;}
+.clear-btn{background:#d63031;}
+.next-btn{background:#6c5ce7;}
+.hear-btn{background:#0984e3;}
+
+#letters button{background:#ffeaa7;color:black;}
+
+.emoji{font-size:80px;}
+.hidden{display:none;}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar hidden" id="navbar">
+<h3>🎮Funphabet</h3>
+<div>
+<button onclick="goHome()">HOME🏠</button>
+<button onclick="showLeaderboard()">LEADERBOARD🏆</button>
+<button onclick="logout()">LOG-OUT🚪</button>
+</div>
+</div>
+
+<!-- REGISTER -->
+<div id="registerDiv">
+<div class="card">
+<h2>Register</h2>
+
+<input id="name" placeholder="Name"><br><br>
+<input id="userid" placeholder="User ID"><br><br>
+<input id="password" type="password" placeholder="Password"><br><br>
+<input id="confirmPassword" type="password" placeholder="Re-enter Password"><br><br>
+
+<button onclick="registerUser()">Register</button>
+<p onclick="showLogin()">Already user? Login</p>
+</div>
+</div>
+
+<!-- LOGIN -->
+<div id="loginDiv" class="hidden">
+<div class="card">
+<h2>Login</h2>
+
+<input id="loginUserId" placeholder="User ID"><br><br>
+<input id="loginPassword" type="password" placeholder="Password"><br><br>
+
+<button onclick="loginUser()">Login</button>
+</div>
+</div>
+
+<!-- HOME -->
+<div id="home" class="hidden">
+<h2 id="userInfo"></h2>
+
+<h3>Select Category</h3>
+
+<button class="category-btn" onclick="selectSubject('animals')">🐶 Animals</button>
+
+<button class="category-btn" onclick="selectSubject('food')">🍎 Food</button>
+
+<button class="category-btn" onclick="selectSubject('objects')">📚 Objects</button>
+
+<div id="levelSection" class="hidden">
+<h3 id="levelTitle"></h3>
+
+<button class="easy" onclick="startGame('easy')">Easy</button>
+<button class="medium" onclick="startGame('medium')">Medium</button>
+<button class="hard" onclick="startGame('hard')">Hard</button>
+</div>
+</div>
+
+<!-- GAME -->
+<div id="game" class="hidden">
+<div class="card">
+
+<button class="back-btn" onclick="goHome()">🔙 Back</button>
+
+<h2 id="score">Score: 0</h2>
+
+<div class="emoji" id="emoji"></div>
+<h3 id="meaning"></h3>
+
+<button class="hear-btn" onclick="speakWord()">🔊 Hear</button>
+
+<div id="letters"></div>
+
+<h3 id="result"></h3>
+<h3 id="status"></h3>
+
+<button class="check-btn" onclick="checkWord()">✔ Check</button>
+<button class="clear-btn" onclick="clearWord()">❌</button>
+<button class="next-btn" onclick="nextWord()">➡ Next</button>
+
+</div>
+</div>
+
+<!-- LEADERBOARD -->
+<div id="leaderboard" class="hidden">
+<div class="card">
+<h2>🏆 Leaderboard</h2>
+<ul id="scores"></ul>
+</div>
+</div>
+
+<script>
+
+let user={},subject="",level="";
+let score=0,currentWord="",selectedWord="";
+
+/* DATA */
+let wordsData = {
+animals: {
+
+easy: [
+{word:"dog",emoji:"🐶",meaning:"Friendly animal"},
+{word:"cat",emoji:"🐱",meaning:"Pet animal"},
+{word:"cow",emoji:"🐄",meaning:"Gives milk"},
+{word:"pig",emoji:"🐷",meaning:"Farm animal"},
+{word:"hen",emoji:"🐔",meaning:"Gives eggs"},
+{word:"bat",emoji:"🦇",meaning:"Flies at night"},
+{word:"ant",emoji:"🐜",meaning:"Small insect"},
+{word:"bee",emoji:"🐝",meaning:"Makes honey"},
+{word:"fox",emoji:"🦊",meaning:"Clever animal"},
+{word:"owl",emoji:"🦉",meaning:"Night bird"}
+],
+
+medium: [
+{word:"tiger",emoji:"🐯",meaning:"Wild animal"},
+{word:"zebra",emoji:"🦓",meaning:"Striped animal"},
+{word:"horse",emoji:"🐴",meaning:"Fast animal"},
+{word:"sheep",emoji:"🐑",meaning:"Gives wool"},
+{word:"camel",emoji:"🐪",meaning:"Desert animal"},
+{word:"panda",emoji:"🐼",meaning:"Eats bamboo"},
+{word:"koala",emoji:"🐨",meaning:"Tree animal"},
+{word:"otter",emoji:"🦦",meaning:"Water animal"},
+{word:"rhino",emoji:"🦏",meaning:"Big horn animal"},
+{word:"goose",emoji:"🦢",meaning:"Water bird"}
+],
+
+hard: [
+{word:"elephant",emoji:"🐘",meaning:"Biggest land animal"},
+{word:"kangaroo",emoji:"🦘",meaning:"Jumps high"},
+{word:"crocodile",emoji:"🐊",meaning:"Water reptile"},
+{word:"chimpanzee",emoji:"🐵",meaning:"Smart animal"},
+{word:"hippopotamus",emoji:"🦛",meaning:"River animal"},
+{word:"alligator",emoji:"🐊",meaning:"Strong reptile"},
+{word:"leopard",emoji:"🐆",meaning:"Spotted animal"},
+{word:"porcupine",emoji:"🦔",meaning:"Sharp spikes"},
+{word:"flamingo",emoji:"🦩",meaning:"Pink bird"},
+{word:"armadillo",emoji:"🦔",meaning:"Hard shell animal"}
+]
+},
+
+food: {
+
+easy: [
+{word:"cake",emoji:"🎂",meaning:"Sweet food"},
+{word:"rice",emoji:"🍚",meaning:"Staple food"},
+{word:"milk",emoji:"🥛",meaning:"Healthy drink"},
+{word:"egg",emoji:"🥚",meaning:"Protein food"},
+{word:"apple",emoji:"🍎",meaning:"Fruit"},
+{word:"bread",emoji:"🍞",meaning:"Breakfast food"},
+{word:"corn",emoji:"🌽",meaning:"Vegetable"},
+{word:"fish",emoji:"🐟",meaning:"Sea food"},
+{word:"meat",emoji:"🍖",meaning:"Non-veg food"},
+{word:"tea",emoji:"🍵",meaning:"Hot drink"}
+],
+
+medium: [
+{word:"pizza",emoji:"🍕",meaning:"Fast food"},
+{word:"burger",emoji:"🍔",meaning:"Junk food"},
+{word:"noodles",emoji:"🍜",meaning:"Chinese food"},
+{word:"sandwich",emoji:"🥪",meaning:"Snack"},
+{word:"popcorn",emoji:"🍿",meaning:"Movie snack"},
+{word:"chocolate",emoji:"🍫",meaning:"Sweet"},
+{word:"icecream",emoji:"🍨",meaning:"Cold dessert"},
+{word:"pancake",emoji:"🥞",meaning:"Breakfast food"},
+{word:"biryani",emoji:"🍛",meaning:"Spicy dish"},
+{word:"salad",emoji:"🥗",meaning:"Healthy food"}
+],
+
+hard: [
+{word:"spaghetti",emoji:"🍝",meaning:"Italian food"},
+{word:"lasagna",emoji:"🍲",meaning:"Layered dish"},
+{word:"croissant",emoji:"🥐",meaning:"French bread"},
+{word:"dumplings",emoji:"🥟",meaning:"Steamed food"},
+{word:"guacamole",emoji:"🥑",meaning:"Avocado dish"},
+{word:"cheesecake",emoji:"🍰",meaning:"Dessert"},
+{word:"milkshake",emoji:"🥤",meaning:"Cold drink"},
+{word:"friedrice",emoji:"🍚",meaning:"Asian food"},
+{word:"tandoori",emoji:"🍗",meaning:"Indian dish"},
+{word:"omelette",emoji:"🍳",meaning:"Egg dish"}
+]
+},
+
+objects: {
+
+easy: [
+{word:"pen",emoji:"🖊️",meaning:"Write"},
+{word:"book",emoji:"📖",meaning:"Read"},
+{word:"bag",emoji:"🎒",meaning:"Carry items"},
+{word:"cup",emoji:"☕",meaning:"Drink"},
+{word:"box",emoji:"📦",meaning:"Store items"},
+{word:"fan",emoji:"🌀",meaning:"Air"},
+{word:"key",emoji:"🔑",meaning:"Open lock"},
+{word:"bed",emoji:"🛏️",meaning:"Sleep"},
+{word:"door",emoji:"🚪",meaning:"Enter"},
+{word:"lamp",emoji:"💡",meaning:"Light"}
+],
+
+medium: [
+{word:"laptop",emoji:"💻",meaning:"Computer"},
+{word:"mobile",emoji:"📱",meaning:"Phone"},
+{word:"camera",emoji:"📷",meaning:"Take photos"},
+{word:"printer",emoji:"🖨️",meaning:"Print"},
+{word:"bottle",emoji:"🍶",meaning:"Store water"},
+{word:"mirror",emoji:"🪞",meaning:"See reflection"},
+{word:"helmet",emoji:"🪖",meaning:"Protection"},
+{word:"wallet",emoji:"👛",meaning:"Keep money"},
+{word:"remote",emoji:"📺",meaning:"Control TV"},
+{word:"charger",emoji:"🔌",meaning:"Charge device"}
+],
+
+hard: [
+{word:"refrigerator",emoji:"🧊",meaning:"Keep food cold"},
+{word:"microwave",emoji:"🍲",meaning:"Heat food"},
+{word:"calculator",emoji:"🧮",meaning:"Calculate"},
+{word:"telescope",emoji:"🔭",meaning:"See far"},
+{word:"headphones",emoji:"🎧",meaning:"Listen music"},
+{word:"projector",emoji:"📽️",meaning:"Display screen"},
+{word:"keyboard",emoji:"⌨️",meaning:"Type"},
+{word:"backpack",emoji:"🎒",meaning:"Carry books"},
+{word:"flashlight",emoji:"🔦",meaning:"Light"},
+{word:"screwdriver",emoji:"🪛",meaning:"Tool"}
+]
+}
+
+};
+
+
+/* REGISTER (FIXED) */
+function registerUser(){
+
+let name=document.getElementById("name").value.trim();
+let userid=document.getElementById("userid").value.trim();
+let pass=document.getElementById("password").value.trim();
+let confirm=document.getElementById("confirmPassword").value.trim();
+
+if(!name || !userid || !pass || !confirm){
+alert("Fill all fields");
+return;
+}
+
+if(pass !== confirm){
+alert("Passwords do not match ❌");
+return;
+}
+
+let users = JSON.parse(localStorage.getItem("users")) || [];
+
+let exists = users.find(u => u.userid === userid);
+if(exists){
+alert("User ID already exists ⚠️");
+return;
+}
+
+users.push({name, userid, password:pass});
+localStorage.setItem("users", JSON.stringify(users));
+
+alert("Registered Successfully ✅");
+
+/* CLEAR INPUTS */
+document.getElementById("name").value="";
+document.getElementById("userid").value="";
+document.getElementById("password").value="";
+document.getElementById("confirmPassword").value="";
+
+showLogin();
+}
+
+/* LOGIN */
+function loginUser(){
+let userid=document.getElementById("loginUserId").value.trim();
+let pass=document.getElementById("loginPassword").value.trim();
+
+let users=JSON.parse(localStorage.getItem("users"))||[];
+
+let found=users.find(u=>u.userid===userid && u.password===pass);
+
+if(found){
+user=found;
+localStorage.setItem("currentUser",JSON.stringify(user));
+document.getElementById("navbar").classList.remove("hidden");
+goHome();
+}else{
+alert("Invalid User ID or Password ❌");
+}
+}
+
+/* AUTO LOGIN */
+window.onload=function(){
+let saved=localStorage.getItem("currentUser");
+if(saved){
+user=JSON.parse(saved);
+document.getElementById("navbar").classList.remove("hidden");
+goHome();
+}
+}
+
+function showLogin(){
+document.getElementById("registerDiv").classList.add("hidden");
+document.getElementById("loginDiv").classList.remove("hidden");
+}
+
+/* HOME */
+function goHome(){
+hideAll();
+document.getElementById("home").classList.remove("hidden");
+document.getElementById("userInfo").innerText="Hi "+user.name;
+}
+
+/* CATEGORY */
+function selectSubject(sub){
+subject=sub;
+document.getElementById("levelSection").classList.remove("hidden");
+}
+
+/* START GAME */
+function startGame(lvl){
+level=lvl;
+hideAll();
+document.getElementById("game").classList.remove("hidden");
+loadQuestion();
+}
+
+/* LOAD QUESTION */
+function loadQuestion(){
+currentWord="";
+document.getElementById("result").innerText="";
+document.getElementById("status").innerText="";
+
+let obj=wordsData[subject][level][Math.floor(Math.random()*wordsData[subject][level].length)];
+selectedWord=obj.word;
+
+document.getElementById("emoji").innerText=obj.emoji;
+document.getElementById("meaning").innerText=obj.meaning;
+
+showLetters(shuffle(obj.word));
+}
+
+/* SHUFFLE */
+function shuffle(w){
+return w.split('').sort(()=>Math.random()-0.5).join('');
+}
+
+/* LETTERS */
+function showLetters(word){
+let letters=document.getElementById("letters");
+letters.innerHTML="";
+word.split('').forEach(l=>{
+let b=document.createElement("button");
+b.innerText=l;
+b.onclick=()=>{
+currentWord+=l;
+document.getElementById("result").innerText=currentWord;
+};
+letters.appendChild(b);
+});
+}
+
+/* DELETE LAST */
+function clearWord(){
+currentWord=currentWord.slice(0,-1);
+document.getElementById("result").innerText=currentWord;
+}
+
+/* CHECK */
+function checkWord(){
+if(currentWord===selectedWord){
+score+=10;
+document.getElementById("score").innerText="Score: "+score;
+document.getElementById("status").innerText="🎉 Correct!";
+}else alert("Wrong!");
+}
+
+/* NEXT */
+function nextWord(){
+loadQuestion();
+}
+
+/* SPEAK */
+function speakWord(){
+speechSynthesis.speak(new SpeechSynthesisUtterance(selectedWord));
+}
+
+/* LEADERBOARD */
+function showLeaderboard(){
+hideAll();
+document.getElementById("leaderboard").classList.remove("hidden");
+
+let list=document.getElementById("scores");
+list.innerHTML="";
+
+let scores=JSON.parse(localStorage.getItem("scores"))||[];
+scores.sort((a,b)=>b.score-a.score);
+
+scores.forEach(s=>{
+let li=document.createElement("li");
+li.innerText=s.name+" - "+s.score;
+list.appendChild(li);
+});
+}
+
+/* LOGOUT */
+function logout(){
+saveScore();
+localStorage.removeItem("currentUser");
+location.reload();
+}
+
+/* SAVE SCORE */
+function saveScore(){
+let scores=JSON.parse(localStorage.getItem("scores"))||[];
+
+let existing=scores.find(s=>s.name===user.name);
+
+if(existing){
+existing.score+=score;
+}else{
+scores.push({name:user.name,score});
+}
+
+localStorage.setItem("scores",JSON.stringify(scores));
+}
+
+/* HIDE */
+function hideAll(){
+["registerDiv","loginDiv","home","game","leaderboard"]
+.forEach(id=>document.getElementById(id).classList.add("hidden"));
+}
+
+</script>
+
+</body>
+</html>
